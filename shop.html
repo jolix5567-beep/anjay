@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jo's Store - Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .product-card { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .product-card:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white">
+
+    <!-- NAVBAR (sama seperti index) -->
+    <nav class="bg-black border-b border-zinc-800 fixed w-full z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-basketball text-amber-500 text-3xl"></i>
+                <span class="text-2xl font-bold tracking-tight">Jo's <span class="text-amber-500">Basket</span></span>
+            </div>
+            <div class="flex gap-8 text-sm font-medium">
+                <a href="index.html" class="nav-link">HOME</a>
+                <a href="shop.html" class="nav-link text-amber-500">SHOP</a>
+                <a href="index.html#about" class="nav-link">ABOUT</a>
+                <a href="index.html#contact" class="nav-link">CONTACT</a>
+            </div>
+            <a href="checkout.html" class="flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 px-5 py-3 rounded-2xl">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span id="cart-count" class="bg-amber-500 text-black text-xs font-bold px-2 py-1 rounded-full">0</span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="pt-24 pb-12 bg-zinc-900">
+        <div class="max-w-7xl mx-auto px-6">
+            <h1 class="text-5xl font-bold text-center mb-4">Koleksi Sepatu Basket</h1>
+            <p class="text-center text-zinc-400">Pilih sepatu terbaik untuk permainanmu</p>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="product-grid">
+            <!-- Cards akan di-generate oleh JS -->
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name: "Nike Kyrie 7", price: 1850000, img: "https://img.ncrsport.com/img/storage/large/CQ9327-400-1.jpg" },
+            { id: 2, name: "Adidas Harden Vol. 7", price: 2100000, img: "https://assets.adidas.com/images/w_600,f_auto,q_auto/d0b7ce9f03554638b4412e1f055790c5_9366/Harden_Volume_9_Shoes_Green_JH6484_01_00_standard.jpg" },
+            { id: 3, name: "Jordan Luka 2", price: 1650000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRFa3C5G6KV1YX4r1nZLg1O-fDMbv-VJ8bXDg&s" },
+            { id: 4, name: "Under Armour Curry 11", price: 1950000, img: "data:image/jpeg;base64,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" },
+            { id: 5, name: "Nike LeBron 21", price: 2450000, img: "https://img.ncrsport.com/img/storage/large/FZ7189-500-1.jpg" },
+            { id: 6, name: "Puma All-Pro Nitro", price: 1450000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZpMu2xsHAt3nGEbMYAdVaxLSB_8I_ADgwVA&s" }
+        ];
+
+        function renderProducts() {
+            const container = document.getElementById('product-grid');
+            container.innerHTML = '';
+            
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card bg-zinc-900 rounded-3xl overflow-hidden';
+                card.innerHTML = `
+                    <img src="${product.img}" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-semibold text-xl">${product.name}</h3>
+                        <p class="text-amber-500 font-mono text-2xl mt-2">Rp ${product.price.toLocaleString('id-ID')}</p>
+                        <button onclick="addToCart(${product.id})" 
+                                class="mt-6 w-full bg-amber-500 hover:bg-amber-600 text-black font-bold py-4 rounded-2xl transition">
+                            TAMBAH KE KERANJANG
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existing = cart.find(item => item.id === id);
+            
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({...product, quantity: 1, size: "42"});
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            
+            // Notifikasi
+            const notif = document.createElement('div');
+            notif.className = "fixed bottom-6 right-6 bg-green-600 text-white px-6 py-4 rounded-2xl shadow-2xl";
+            notif.textContent = `${product.name} ditambahkan ke keranjang!`;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 2500);
+        }
+
+        function updateCartCount() {
+            document.getElementById('cart-count').textContent = cart.reduce((a, b) => a + b.quantity, 0);
+        }
+
+        // Inisialisasi
+        renderProducts();
+        updateCartCount();
+    </script>
+</body>
+</html>

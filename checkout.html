@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jo's Store - Checkout</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="bg-zinc-950 text-white min-h-screen">
+
+    <nav class="bg-black border-b border-zinc-800 py-4">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-basketball text-amber-500 text-3xl"></i>
+                <span class="text-2xl font-bold">Jo's Basket</span>
+            </div>
+            <a href="shop.html" class="text-amber-500 hover:underline">← Kembali ke Toko</a>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <!-- CART ITEMS -->
+        <div class="lg:col-span-7">
+            <h1 class="text-4xl font-bold mb-8">Keranjang Belanja</h1>
+            <div id="cart-items" class="space-y-6">
+                <!-- JS akan mengisi -->
+            </div>
+        </div>
+
+        <!-- SUMMARY -->
+        <div class="lg:col-span-5">
+            <div class="bg-zinc-900 rounded-3xl p-8 sticky top-8">
+                <h2 class="text-2xl font-semibold mb-6">Ringkasan Pesanan</h2>
+                
+                <div class="flex justify-between text-lg mb-4">
+                    <span class="text-zinc-400">Subtotal</span>
+                    <span id="subtotal" class="font-mono">Rp 0</span>
+                </div>
+                <div class="flex justify-between text-lg mb-6">
+                    <span class="text-zinc-400">Ongkir (JNE)</span>
+                    <span class="font-mono">Rp 35.000</span>
+                </div>
+                
+                <div class="border-t border-zinc-700 pt-6 flex justify-between text-2xl font-bold">
+                    <span>Total</span>
+                    <span id="total" class="text-amber-500 font-mono">Rp 0</span>
+                </div>
+
+                <button onclick="processPayment()" 
+                        class="mt-10 w-full bg-amber-500 hover:bg-amber-600 text-black font-bold text-xl py-6 rounded-3xl transition">
+                    BAYAR SEKARANG
+                </button>
+                
+                <p class="text-center text-xs text-zinc-500 mt-6">Pembayaran aman dengan SSL</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            container.innerHTML = '';
+            
+            if (cart.length === 0) {
+                container.innerHTML = `<p class="text-zinc-400">Keranjang kosong. <a href="shop.html" class="text-amber-500">Belanja sekarang</a></p>`;
+                updateSummary();
+                return;
+            }
+
+            cart.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = "bg-zinc-900 rounded-3xl p-6 flex gap-6";
+                div.innerHTML = `
+                    <img src="${item.img}" class="w-32 h-32 object-cover rounded-2xl">
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-xl">${item.name}</h3>
+                        <p class="text-amber-500 font-mono">Rp ${item.price.toLocaleString('id-ID')}</p>
+                        
+                        <div class="mt-6 flex items-center gap-8">
+                            <!-- Ukuran -->
+                            <div>
+                                <p class="text-xs text-zinc-400 mb-1">UKURAN</p>
+                                <select onchange="changeSize(${index}, this.value)" class="bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2">
+                                    ${[40,41,42,43,44].map(s => `<option value="${s}" ${item.size == s ? 'selected' : ''}>EU ${s}</option>`).join('')}
+                                </select>
+                            </div>
+                            
+                            <!-- Quantity -->
+                            <div>
+                                <p class="text-xs text-zinc-400 mb-1">JUMLAH</p>
+                                <div class="flex items-center bg-zinc-800 rounded-xl">
+                                    <button onclick="changeQty(${index}, -1)" class="w-10 h-10 flex items-center justify-center hover:bg-zinc-700 rounded-l-xl">-</button>
+                                    <span class="px-6 font-mono">${item.quantity}</span>
+                                    <button onclick="changeQty(${index}, 1)" class="w-10 h-10 flex items-center justify-center hover:bg-zinc-700 rounded-r-xl">+</button>
+                                </div>
+                            </div>
+                            
+                            <button onclick="removeItem(${index})" class="ml-auto text-red-500 hover:text-red-400">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            
+            updateSummary();
+        }
+
+        function changeQty(index, delta) {
+            cart[index].quantity += delta;
+            if (cart[index].quantity < 1) cart[index].quantity = 1;
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function changeSize(index, size) {
+            cart[index].size = size;
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function updateSummary() {
+            let subtotal = 0;
+            cart.forEach(item => {
+                subtotal += item.price * item.quantity;
+            });
+            
+            document.getElementById('subtotal').textContent = `Rp ${subtotal.toLocaleString('id-ID')}`;
+            document.getElementById('total').textContent = `Rp ${(subtotal + 35000).toLocaleString('id-ID')}`;
+        }
+
+        function processPayment() {
+            if (cart.length === 0) return alert("Keranjang kosong!");
+            alert("✅ Pembayaran berhasil! Terima kasih telah berbelanja di Jo's Basket.");
+            localStorage.removeItem('cart');
+            window.location.href = "index.html";
+        }
+
+        // Load cart
+        renderCart();
+    </script>
+</body>
+</html>
